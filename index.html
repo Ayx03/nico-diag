@@ -432,6 +432,13 @@ function updateVerdict(){
     t.textContent = title;
     t.style.color = color;
     b.textContent = body;
+    try{
+      if (color !== '#8b98a5' && !window.__dsSent && R.ip !== null && R.drm !== null &&
+          HOSTS.every(function(h){ return R.hosts[h[0]]; }) && window.diagStat) {
+        window.__dsSent = 1;
+        window.diagStat(color === '#3fb950' ? 'ok' : (color === '#f85149' ? 'bad' : 'warn'), title);
+      }
+    }catch(e){}
   };
 
   if (R.ip === null) { setV('#8b98a5', '正在检测…', '本地项先出结果，网络项稍后填进来'); return; }
@@ -577,6 +584,25 @@ runAll();
     a.innerHTML = el.getAttribute("data-label") + "<span>直达商品</span>";
     el.parentNode.replaceChild(a, el);
   });
+})();
+</script>
+<script>
+/* ---- 匿名检测结论统计：上报「站点 + 结论 + 结论标题 + 本机随机 uid」，不含账号/邮箱，不用 Cookie ---- */
+(function(){
+  try{
+    var uid = localStorage.getItem('diag_uid');
+    if(!uid){ uid = Math.random().toString(36).slice(2,10) + Date.now().toString(36); localStorage.setItem('diag_uid', uid); }
+    window.diagStat = function(v, t){
+      try{
+        fetch('https://121.40.67.92/stat/collect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify({ s:'nico', v: v, t: String(t || '').slice(0, 60), u: uid }),
+          keepalive: true
+        }).catch(function(){});
+      }catch(e){}
+    };
+  }catch(e){}
 })();
 </script>
 </body>
