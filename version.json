@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
-  "size": "41.4 KB",
+  "versionCode": 7,
+  "versionName": "1.6",
+  "size": "43.5 KB",
   "url": "https://g.imayx.top/nico-diag/nico-diag.apk",
-  "notes": "商城同步闲鱼账号封禁公告：闲鱼入口置灰并提示改用微店，12-24 后自动恢复"
+  "notes": "新增 Chrome / Edge 检测（安装状态、版本号、当前默认浏览器）；新增浏览器快捷操作：Play 商店、APKMirror 安装包下载、「设置默认浏览器」引导；同步闲鱼封禁 14 天公告（12-24 至 01-07）"
 }
