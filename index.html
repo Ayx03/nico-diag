@@ -171,12 +171,10 @@ details .ans{margin-top:8px;font-size:13px;color:#c3ccd6;white-space:pre-wrap;li
 
 <h1 style="font-size:16px">常见问题</h1>
 
-<details><summary>没有 Google 服务 / 装不了 Play 商店，能看吗？</summary><div class="ans">能看。
-niconico 的播放靠系统自带的 Widevine 版权模块，和 Google Play 服务是两回事 —— 没有 Play 服务也能播放视频。
-
-但「自己订阅会员」不行：App 内的订阅走 Google Play 内购，没有 Play 服务就没法付款。
-
-需要开通会员，把账号发给我们代开即可，不影响你观看。</div></details>
+<details><summary>没有 Google 服务 / 装不了 Play 商店，能看吗？</summary><div class="ans"><b>网页版能看，新版 App 不行。</b>
+· <b>播放视频（DRM）</b>本身靠系统自带的 Widevine 版权模块，和 Google Play 服务无关 —— 用官方 Chrome / Edge 打开网页版（www.nicovideo.jp）即可正常登录和观看。
+· <b>新版 niconico App</b> 的游客模式和登录接了 Google Play 服务 / Firebase App Check（Play Integrity）校验 —— 没有 GMS 的华为等机型在 App 里会报错 <b>SGRA-E02</b>（提示更新 Google Play 开发者服务），请直接改用浏览器网页版。
+· 「自己订阅会员」同样需要 Play 内购，需要开通会员把账号发给我们代开即可，不影响观看。</div></details>
 
 <details><summary>为什么会员页打不开（403）？</summary><div class="ans">premium.nicovideo.jp 的部分路径对机房 IP 有访问控制，会直接返回 403。
 这不影响你观看，也不影响代开 —— 代开是在我们这边完成的。
@@ -218,11 +216,12 @@ function esc(s){ return String(s).replace(/[<>&]/g, function(c){ return {'<':'&l
 
 /* ---------------- 浏览器身份 ---------------- */
 var UA = navigator.userAgent || "";
-var IS_ANDROID    = /Android/.test(UA);
+var IS_ANDROID     = /Android/.test(UA);
+var IS_WECHAT      = /MicroMessenger|WeChat\/|wxwork|MMWEBSDK|XWEB\//i.test(UA);
+var IS_CN_BROWSER  = /QQBrowser|MQQBrowser|UCBrowser|Quark|SogouMobileBrowser|baidubrowser|HuaWeiBrowser|MiuiBrowser|VivoBrowser|OppoBrowser|HeyTapBrowser/i.test(UA);
 var IS_EDGE_FAMILY = /Edg\/|EdgA\/|EdgiOS\//.test(UA);
-var IS_CHROME     = /Chrome\//.test(UA) && !IS_EDGE_FAMILY && !/OPR\/|SamsungBrowser|Firefox/.test(UA);
-var IS_WECHAT     = /MicroMessenger|WeChat\/|wxwork|MMWEBSDK|XWEB\//i.test(UA);
-var IS_SAFARI     = /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(UA);
+var IS_CHROME      = /Chrome\//.test(UA) && !IS_WECHAT && !IS_CN_BROWSER && !IS_EDGE_FAMILY && !/OPR\/|SamsungBrowser|Firefox|;\s*wv\)/.test(UA);
+var IS_SAFARI      = /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(UA);
 
 /* 非 Chrome 浏览器 / WebView 识别：UA 能伪造，但这些对象伪造不了 */
 function webviewCheck(){
@@ -332,6 +331,11 @@ var IPAPIS = [
 function pick(o, keys){
   for (var i=0;i<keys.length;i++){
     var v = o[keys[i]];
+    if (v && typeof v === 'object') {
+      var sub = v.isp || v.org || v.name || '';
+      if (sub) return String(sub);
+      continue;
+    }
     if (v !== undefined && v !== null && v !== '' && v !== 'null') return String(v);
   }
   return '';
